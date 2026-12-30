@@ -49,8 +49,18 @@ export function CourseSidebar({
     }
     return initial;
   });
+  const [mobileExpandedModuleId, setMobileExpandedModuleId] = useState<string | null>(
+    null
+  );
 
-  // Mantener expandido el módulo que contiene la lección seleccionada
+  // Cerrar la lista de lecciones en móvil cada vez que se cierra el panel superior
+  useEffect(() => {
+    if (!open) {
+      setMobileExpandedModuleId(null);
+    }
+  }, [open]);
+
+  // Mantener expandido el módulo que contiene la lección seleccionada (escritorio)
   useEffect(() => {
     if (!selectedLessonId) return;
     const activeMod = modules.find((mod) =>
@@ -82,21 +92,216 @@ export function CourseSidebar({
     )?.id ??
     null;
 
+  const mobileExpandedModule =
+    mobileExpandedModuleId !== null
+      ? modules.find((mod) => mod.id === mobileExpandedModuleId) ?? null
+      : null;
+
   return (
     <>
-      {/* Overlay for mobile drawer */}
+      {/* Mobile-only top dropdown panel (Duolingo-style horizontal module strip) */}
       {open && (
-        <div
-          className="fixed inset-0 z-20 bg-slate-900/20 backdrop-blur-[1px] lg:hidden dark:bg-black/60"
-          onClick={onCloseMobile}
-          aria-hidden="true"
-        />
+        <>
+          <div
+            className="fixed inset-0 top-14 z-20 bg-slate-900/35 backdrop-blur-[1px] lg:hidden dark:bg-black/60"
+            onClick={onCloseMobile}
+            aria-hidden="true"
+          />
+
+          <div
+            role="region"
+            aria-label="Módulos del curso"
+            className="fixed inset-x-0 top-14 z-30 flex max-h-[calc(100dvh-3.5rem)] flex-col border-b border-slate-200 bg-white shadow-xl lg:hidden dark:border-slate-800 dark:bg-slate-900"
+          >
+            {/* Horizontal scrollable module cards */}
+            <div className="thin-scrollbar flex items-stretch gap-2.5 overflow-x-auto px-3 py-3">
+              {/* Práctica libre card */}
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenPlayground();
+                  onCloseMobile();
+                }}
+                aria-current={isPlaygroundActive ? 'page' : undefined}
+                className={[
+                  'flex w-36 shrink-0 cursor-pointer flex-col justify-between gap-2 rounded-xl border bg-slate-900 px-3 py-2.5 text-left text-white shadow-sm transition-all hover:bg-slate-800 dark:bg-slate-950 dark:hover:bg-slate-800',
+                  isPlaygroundActive
+                    ? 'border-teal-400 ring-2 ring-teal-500/40'
+                    : 'border-slate-700',
+                ].join(' ')}
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-800 text-teal-400 ring-1 ring-inset ring-slate-700">
+                  <Terminal className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <span className="block truncate text-xs font-semibold leading-tight">
+                    Práctica libre
+                  </span>
+                  <span className="mt-0.5 block truncate text-[10.5px] text-slate-400">
+                    Editor y consola
+                  </span>
+                </div>
+              </button>
+
+              {/* Module cards */}
+              {modules.map((mod) => {
+                const isActiveModule = mod.id === activeModuleId;
+                const isMobileExpanded = mod.id === mobileExpandedModuleId;
+                const moduleLabel = mod.label ?? `Módulo ${mod.number}`;
+                const isChemistry = mod.theme === 'chemistry';
+
+                return (
+                  <button
+                    key={mod.id}
+                    type="button"
+                    onClick={() =>
+                      setMobileExpandedModuleId((prev) =>
+                        prev === mod.id ? null : mod.id
+                      )
+                    }
+                    aria-expanded={isMobileExpanded}
+                    className={[
+                      'flex w-44 shrink-0 cursor-pointer flex-col justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-white shadow-sm transition-all',
+                      isChemistry
+                        ? isMobileExpanded || isActiveModule
+                          ? 'border-violet-400 bg-violet-800 ring-2 ring-violet-500/50 hover:bg-violet-700'
+                          : 'border-violet-700 bg-violet-800 hover:bg-violet-700'
+                        : isMobileExpanded || isActiveModule
+                          ? 'border-teal-400 bg-slate-800 ring-2 ring-teal-500/50 hover:bg-slate-700'
+                          : 'border-slate-700 bg-slate-800 hover:bg-slate-700',
+                    ].join(' ')}
+                  >
+                    <div className="flex w-full items-center justify-between gap-1.5">
+                      <span
+                        className={[
+                          'inline-flex min-w-0 items-center gap-1 text-[10.5px] font-semibold uppercase tracking-wider',
+                          isChemistry ? 'text-violet-200' : 'text-teal-300',
+                        ].join(' ')}
+                      >
+                        {isChemistry && <Atom className="h-3.5 w-3.5 shrink-0" />}
+                        <span className="truncate">{moduleLabel}</span>
+                      </span>
+                      <ChevronDown
+                        className={[
+                          'h-4 w-4 shrink-0 transition-transform duration-150',
+                          isChemistry ? 'text-violet-200' : 'text-slate-300',
+                          isMobileExpanded ? 'rotate-180' : '',
+                        ].join(' ')}
+                      />
+                    </div>
+
+                    <div className="flex w-full items-end justify-between gap-2">
+                      <span className="line-clamp-2 text-xs font-semibold leading-snug text-white">
+                        {mod.title}
+                      </span>
+                      <span
+                        className={[
+                          'shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold',
+                          isChemistry
+                            ? 'bg-violet-700 text-violet-100'
+                            : 'bg-slate-700 text-slate-200',
+                        ].join(' ')}
+                      >
+                        {mod.lessons.length}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Expandable lesson list for the tapped module (closed by default) */}
+            {mobileExpandedModule && (
+              <div className="thin-scrollbar max-h-[52dvh] overflow-y-auto border-t border-slate-200 px-3 py-2.5 dark:border-slate-800">
+                <ul className="space-y-0.5">
+                  {mobileExpandedModule.lessons.map((lesson) => {
+                    const isActive = lesson.id === effectiveSelectedLessonId;
+                    const isChemistry = mobileExpandedModule.theme === 'chemistry';
+                    return (
+                      <li key={lesson.id}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSelectLesson(lesson);
+                            onCloseMobile();
+                          }}
+                          className={[
+                            'flex w-full cursor-pointer items-start gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors',
+                            isChemistry
+                              ? isActive
+                                ? 'bg-violet-50 font-medium text-violet-950 ring-1 ring-inset ring-violet-600/25 dark:bg-violet-950/70 dark:text-violet-200 dark:ring-violet-500/35'
+                                : 'text-slate-700 hover:bg-violet-50/70 hover:text-violet-950 dark:text-slate-300 dark:hover:bg-violet-950/40 dark:hover:text-violet-100'
+                              : isActive
+                                ? 'bg-teal-50 font-medium text-teal-900 ring-1 ring-inset ring-teal-600/20 dark:bg-teal-950/60 dark:text-teal-200 dark:ring-teal-500/30'
+                                : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100',
+                          ].join(' ')}
+                        >
+                          <span
+                            className={[
+                              'mt-0.5 shrink-0 font-mono text-[11px] font-semibold',
+                              isChemistry
+                                ? isActive
+                                  ? 'text-violet-700 dark:text-violet-300'
+                                  : 'text-violet-400 dark:text-violet-400/80'
+                                : isActive
+                                  ? 'text-teal-700 dark:text-teal-300'
+                                  : 'text-slate-400 dark:text-slate-500',
+                            ].join(' ')}
+                          >
+                            {lesson.number}
+                          </span>
+                          <span className="leading-snug">{lesson.title}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+
+                  {mobileExpandedModule.practice && (
+                    <li className="mt-1.5 border-t border-slate-100 pt-1.5 dark:border-slate-800">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSelectPractice(mobileExpandedModule);
+                          onCloseMobile();
+                        }}
+                        className={[
+                          'flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-medium transition-colors',
+                          mobileExpandedModule.theme === 'chemistry'
+                            ? activePracticeModuleId === mobileExpandedModule.id
+                              ? 'bg-violet-600 text-white shadow-sm'
+                              : 'bg-violet-50/70 text-violet-800 hover:bg-violet-100 dark:bg-violet-950/50 dark:text-violet-300 dark:hover:bg-violet-950/80'
+                            : activePracticeModuleId === mobileExpandedModule.id
+                              ? 'bg-teal-600 text-white shadow-sm'
+                              : 'bg-teal-50/70 text-teal-800 hover:bg-teal-100 dark:bg-teal-950/50 dark:text-teal-300 dark:hover:bg-teal-950/80',
+                        ].join(' ')}
+                      >
+                        <GraduationCap
+                          className={[
+                            'h-4 w-4 shrink-0',
+                            mobileExpandedModule.theme === 'chemistry'
+                              ? activePracticeModuleId === mobileExpandedModule.id
+                                ? 'text-violet-100'
+                                : 'text-violet-600 dark:text-violet-400'
+                              : activePracticeModuleId === mobileExpandedModule.id
+                                ? 'text-teal-100'
+                                : 'text-teal-600 dark:text-teal-400',
+                          ].join(' ')}
+                        />
+                        <span>Practicar</span>
+                      </button>
+                    </li>
+                  )}
+                </ul>
+              </div>
+            )}
+          </div>
+        </>
       )}
 
-      {/* Compact persistent module mini-rail (always visible when sidebar is collapsed on desktop, and underneath drawer on mobile) */}
+      {/* Desktop compact persistent module mini-rail (hidden on mobile) */}
       <div
         className={[
-          'z-10 flex w-12 shrink-0 flex-col items-center border-r border-slate-200 bg-white py-2.5 sm:w-14 dark:border-slate-800 dark:bg-slate-900',
+          'z-10 hidden w-12 shrink-0 flex-col items-center border-r border-slate-200 bg-white py-2.5 sm:w-14 dark:border-slate-800 dark:bg-slate-900',
           open ? 'lg:hidden' : 'lg:flex',
         ].join(' ')}
         aria-label="Acceso rápido a módulos"
@@ -160,13 +365,11 @@ export function CourseSidebar({
         </div>
       </div>
 
-      {/* Full expanded sidebar */}
+      {/* Desktop expanded sidebar (hidden on mobile) */}
       <aside
         className={[
-          'fixed inset-y-14 left-0 z-20 flex w-72 flex-col border-r border-slate-200 bg-white transition-transform duration-200 ease-out lg:static lg:inset-auto lg:z-0 lg:shrink-0 dark:border-slate-800 dark:bg-slate-900',
-          open
-            ? 'translate-x-0 shadow-lg lg:flex lg:w-72 lg:shadow-none'
-            : '-translate-x-full lg:hidden',
+          'hidden w-72 flex-col border-r border-slate-200 bg-white lg:static lg:inset-auto lg:z-0 lg:shrink-0 dark:border-slate-800 dark:bg-slate-900',
+          open ? 'lg:flex lg:w-72' : 'lg:hidden',
         ].join(' ')}
       >
         <div className="flex h-11 shrink-0 items-center gap-2 border-b border-slate-200 px-4 dark:border-slate-800">

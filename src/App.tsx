@@ -40,7 +40,9 @@ export function App() {
   const [viewMode, setViewMode] = useState<'course' | 'practice' | 'playground'>(
     'course'
   );
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
   const [editorOpen, setEditorOpen] = useState(false);
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(
     FIRST_LESSON?.id ?? null
@@ -217,7 +219,7 @@ export function App() {
   };
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-slate-50 dark:bg-slate-950">
+    <div className="flex h-dvh flex-col overflow-hidden bg-slate-50 dark:bg-slate-950">
       <Header
         status={status}
         pythonVersion={pythonVersion}

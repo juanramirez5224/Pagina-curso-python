@@ -18,12 +18,14 @@ import {
   Archive,
   ArrowLeft,
   Check,
+  ChevronDown,
   Download,
   File as FileIcon,
   FileCode2,
   FilePlus2,
   FileSpreadsheet,
   FileText,
+  FolderOpen,
   Image as ImageIcon,
   Pencil,
   Play,
@@ -112,6 +114,7 @@ export function PlaygroundIDE({
   const [renamingFile, setRenamingFile] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
   const [isZipping, setIsZipping] = useState(false);
+  const [mobileFilesOpen, setMobileFilesOpen] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -217,6 +220,7 @@ export function PlaygroundIDE({
         file.name === name && file.generated ? { ...file, generated: false } : file
       )
     );
+    setMobileFilesOpen(false);
   };
 
   const handleCreateFile = (e: FormEvent) => {
@@ -250,6 +254,7 @@ export function PlaygroundIDE({
     setIsCreating(false);
     setNewFileName('');
     setNotice(null);
+    setMobileFilesOpen(false);
   };
 
   const handleStartRename = (name: string) => {
@@ -475,6 +480,28 @@ export function PlaygroundIDE({
 
           <button
             type="button"
+            onClick={() => setMobileFilesOpen((prev) => !prev)}
+            aria-expanded={mobileFilesOpen}
+            aria-label="Mostrar u ocultar archivos"
+            className={[
+              'inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors lg:hidden',
+              mobileFilesOpen
+                ? 'border-teal-600 bg-teal-50 text-teal-800 dark:border-teal-500 dark:bg-teal-950/60 dark:text-teal-200'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700',
+            ].join(' ')}
+          >
+            <FolderOpen className="h-3.5 w-3.5" />
+            <span>Archivos ({files.length})</span>
+            <ChevronDown
+              className={[
+                'h-3.5 w-3.5 transition-transform duration-150',
+                mobileFilesOpen ? 'rotate-180' : '',
+              ].join(' ')}
+            />
+          </button>
+
+          <button
+            type="button"
             onClick={handleDownloadZip}
             disabled={files.length === 0 || isZipping}
             title="Descargar todos los archivos del proyecto en un .zip"
@@ -487,7 +514,7 @@ export function PlaygroundIDE({
       </div>
 
       {/* Notices */}
-      <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 sm:p-4">
+      <div className="thin-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 sm:p-4 lg:overflow-hidden">
         {notice && (
           <div
             role="alert"
@@ -523,8 +550,13 @@ export function PlaygroundIDE({
 
         {/* 3-pane IDE layout */}
         <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-12">
-          {/* File Explorer */}
-          <aside className="flex max-h-[240px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm lg:col-span-3 lg:max-h-none xl:col-span-2 dark:border-slate-800 dark:bg-slate-900">
+          {/* File Explorer (toggleable on mobile, always visible on desktop) */}
+          <aside
+            className={[
+              'flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm lg:col-span-3 lg:flex lg:max-h-none xl:col-span-2 dark:border-slate-800 dark:bg-slate-900',
+              mobileFilesOpen ? 'flex max-h-[260px] shrink-0' : 'hidden',
+            ].join(' ')}
+          >
             <div className="flex shrink-0 items-center justify-between gap-1 border-b border-slate-200 px-3 py-2 dark:border-slate-800">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 Archivos
@@ -559,6 +591,15 @@ export function PlaygroundIDE({
                   onChange={handleUploadFiles}
                   className="hidden"
                 />
+                <button
+                  type="button"
+                  onClick={() => setMobileFilesOpen(false)}
+                  title="Cerrar lista de archivos"
+                  aria-label="Cerrar lista de archivos"
+                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 lg:hidden dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
             </div>
 
