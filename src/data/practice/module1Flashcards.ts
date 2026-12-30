@@ -346,4 +346,23 @@ export const module1Flashcards: Flashcard[] = [
     back: 'Para obtener al mismo tiempo el índice y el valor de cada elemento sin llevar un contador manual.',
     code: 'for i, fruta in enumerate(["a", "b"]):\n    print(i, fruta)',
   },
+  // 1.2 Reglas para nombrar variables (actualización)
+  {
+    id: 'fc-54',
+    topic: '1.2',
+    front: '¿Cuáles son las reglas obligatorias para nombrar variables en Python?',
+    back: 'Solo letras, números y guion bajo `_` (sin espacios ni símbolos). Deben iniciar con letra o `_` (nunca con número) y no pueden ser palabras reservadas como `if`, `for` o `def`.',
+  },
+  {
+    id: 'fc-55',
+    topic: '1.2',
+    front: '¿Qué es `snake_case` y cómo trata Python las mayúsculas en variables?',
+    back: '`snake_case` es escribir en minúsculas separando palabras con `_` (ej. `precio_total`), y las constantes en mayúsculas (`PI = 3.1416`). Python distingue mayúsculas: `edad` y `Edad` son distintas.',
+  },
+  {
+    id: 'fc-56',
+    topic: '1.2',
+    front: '¿Por qué no conviene nombrar una variable `list`, `str`, `int` o `print`?',
+    back: 'Porque son nombres de funciones integradas de Python; usarlos como variable sobrescribe su comportamiento original en ese ámbito.',
+  },
 ];

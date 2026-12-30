@@ -1,4 +1,7 @@
 import type { CourseModule } from '../../types/course';
+import { module3Flashcards } from '../practice/module3Flashcards';
+import { module3QuizBank } from '../practice/module3Quiz';
+import { module3Challenges } from '../practice/module3Challenges';
 
 export const module3: CourseModule = {
   id: 'modulo-3-poo',
@@ -6,6 +9,11 @@ export const module3: CourseModule = {
   title: 'Programación Orientada a Objetos',
   description:
     'Fundamentos de clases, objetos, encapsulación, herencia, polimorfismo, métodos especiales, composición, dataclasses y clases abstractas en Python.',
+  practice: {
+    flashcards: module3Flashcards,
+    quizBank: module3QuizBank,
+    challenges: module3Challenges,
+  },
   lessons: [
     {
       id: 'm3-clases-objetos',

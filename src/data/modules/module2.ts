@@ -1,4 +1,7 @@
 import type { CourseModule } from '../../types/course';
+import { module2Flashcards } from '../practice/module2Flashcards';
+import { module2QuizBank } from '../practice/module2Quiz';
+import { module2Challenges } from '../practice/module2Challenges';
 
 export const module2: CourseModule = {
   id: 'modulo-2-programacion-intermedia',
@@ -6,6 +9,11 @@ export const module2: CourseModule = {
   title: 'Programación intermedia',
   description:
     'Estructuras y técnicas intermedias en Python: manejo de texto, tuplas, conjuntos, desempaquetado, bucles anidados, matrices, recursividad y manejo de excepciones.',
+  practice: {
+    flashcards: module2Flashcards,
+    quizBank: module2QuizBank,
+    challenges: module2Challenges,
+  },
   lessons: [
     {
       id: 'm2-manejo-texto-str',

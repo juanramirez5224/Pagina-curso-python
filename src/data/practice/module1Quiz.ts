@@ -798,4 +798,51 @@ export const module1QuizBank: QuizQuestion[] = [
     explanation:
       '`enumerate()` empieza a numerar desde el índice `0`, así que imprime primero `0 manzana`.',
   },
+  // ===== 1.2 Reglas para nombrar variables (4) =====
+  {
+    id: 'q-69',
+    topic: '1.2',
+    kind: 'teoria',
+    question: '¿Cuál de los siguientes es un nombre de variable VÁLIDO en Python?',
+    options: ['1nombre', 'mi variable', 'precio_total', 'for'],
+    correctIndex: 2,
+    explanation:
+      '`precio_total` usa solo letras y guion bajo, no empieza con número y no es palabra reservada.',
+  },
+  {
+    id: 'q-70',
+    topic: '1.2',
+    kind: 'codigo',
+    question: '¿Qué imprime este código?',
+    code: 'edad = 20\nEdad = 25\nprint(edad, Edad)',
+    options: ['25 25', '20 25', '20 20', 'NameError'],
+    correctIndex: 1,
+    explanation:
+      'Python distingue mayúsculas de minúsculas, por lo que `edad` y `Edad` son dos variables distintas.',
+  },
+  {
+    id: 'q-71',
+    topic: '1.2',
+    kind: 'teoria',
+    question: '¿Qué convención de estilo se recomienda en Python para nombrar variables y constantes?',
+    options: [
+      'Variables en `snake_case` y constantes en `MAYÚSCULAS`',
+      'Variables en `MAYÚSCULAS` y constantes en minúsculas',
+      'Separar palabras con guiones medios (`precio-total`)',
+      'Usar nombres de una sola letra siempre',
+    ],
+    correctIndex: 0,
+    explanation:
+      'La convención en Python es `snake_case` (`nombre_usuario`) para variables y `MAYÚSCULAS` (`PI`) para constantes.',
+  },
+  {
+    id: 'q-72',
+    topic: '1.2',
+    kind: 'error',
+    question: '¿Qué error produce escribir `1dato = 10`?',
+    options: ['ValueError', 'NameError', 'SyntaxError', 'TypeError'],
+    correctIndex: 2,
+    explanation:
+      'Un nombre de variable no puede empezar con un dígito; Python lo detecta antes de ejecutar como `SyntaxError`.',
+  },
 ];

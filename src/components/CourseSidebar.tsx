@@ -60,16 +60,14 @@ export function CourseSidebar({
     }
   }, [open]);
 
-  // Mantener expandido el módulo que contiene la lección seleccionada (escritorio)
+  // Mantener expandido únicamente el módulo que contiene la lección seleccionada (escritorio)
   useEffect(() => {
     if (!selectedLessonId) return;
     const activeMod = modules.find((mod) =>
       mod.lessons.some((lesson) => lesson.id === selectedLessonId)
     );
     if (activeMod) {
-      setExpandedModules((prev) =>
-        prev[activeMod.id] ? prev : { ...prev, [activeMod.id]: true }
-      );
+      setExpandedModules({ [activeMod.id]: true });
     }
   }, [modules, selectedLessonId]);
 
@@ -81,7 +79,7 @@ export function CourseSidebar({
   };
 
   const handleOpenModuleFromRail = (moduleId: string) => {
-    setExpandedModules((prev) => ({ ...prev, [moduleId]: true }));
+    setExpandedModules({ [moduleId]: true });
     onOpenSidebar();
   };
 
@@ -519,6 +517,7 @@ export function CourseSidebar({
                               <button
                                 type="button"
                                 onClick={() => {
+                                  setExpandedModules({ [mod.id]: true });
                                   onSelectLesson(lesson);
                                   onCloseMobile();
                                 }}
@@ -557,6 +556,7 @@ export function CourseSidebar({
                             <button
                               type="button"
                               onClick={() => {
+                                setExpandedModules({ [mod.id]: true });
                                 onSelectPractice(mod);
                                 onCloseMobile();
                               }}

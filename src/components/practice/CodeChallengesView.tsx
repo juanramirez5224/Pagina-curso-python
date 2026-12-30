@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { python } from '@codemirror/lang-python';
 import { oneDark } from '@codemirror/theme-one-dark';
@@ -10,9 +10,11 @@ import {
   Clock,
   EyeOff,
   Lightbulb,
+  ListChecks,
   Play,
   RotateCcw,
   Square,
+  X,
   XCircle,
 } from 'lucide-react';
 import { InlineCodeText } from '../InlineCodeText';
@@ -109,6 +111,18 @@ export function CodeChallengesView({
   const [difficultyFilter, setDifficultyFilter] = useState<'todos' | ChallengeDifficulty>('todos');
   const [selectedId, setSelectedId] = useState<string>(challenges[0]?.id ?? '');
   const [showHint, setShowHint] = useState(false);
+  const [mobileListOpen, setMobileListOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileListOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileListOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileListOpen]);
 
   const filtered = useMemo(
     () =>
@@ -190,96 +204,128 @@ export function CodeChallengesView({
     totalTests > 0 &&
     passedCount === totalTests;
 
+  const solvedInListCount = challenges.filter((c) => solvedIds.has(c.id)).length;
+
+  const challengeFilterBar = (
+    <div className="flex flex-wrap gap-1">
+      {(['todos', 'facil', 'intermedio', 'reto'] as const).map((diff) => (
+        <button
+          key={diff}
+          type="button"
+          onClick={() => setDifficultyFilter(diff)}
+          className={[
+            'cursor-pointer rounded-md px-2 py-0.5 text-[11px] font-medium transition-colors',
+            difficultyFilter === diff
+              ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
+              : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700',
+          ].join(' ')}
+        >
+          {diff === 'todos' ? 'Todos' : DIFFICULTY_META[diff].label}
+        </button>
+      ))}
+    </div>
+  );
+
+  const challengeListItems = (
+    <ul className="thin-scrollbar min-h-0 flex-1 space-y-1 overflow-y-auto p-2">
+      {filtered.map((ch) => {
+        const isSelected = ch.id === active.id;
+        const isSolved = solvedIds.has(ch.id);
+        const meta = DIFFICULTY_META[ch.difficulty];
+        return (
+          <li key={ch.id}>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedId(ch.id);
+                setShowHint(false);
+                setMobileListOpen(false);
+              }}
+              className={[
+                'flex w-full cursor-pointer items-start justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors',
+                isSelected
+                  ? 'bg-teal-50 ring-1 ring-inset ring-teal-600/20 dark:bg-teal-950/60 dark:ring-teal-500/30'
+                  : 'hover:bg-slate-50 dark:hover:bg-slate-800',
+              ].join(' ')}
+            >
+              <div className="min-w-0">
+                <p
+                  className={[
+                    'truncate text-xs font-semibold',
+                    isSelected
+                      ? 'text-teal-900 dark:text-teal-200'
+                      : 'text-slate-800 dark:text-slate-200',
+                  ].join(' ')}
+                >
+                  {ch.title}
+                </p>
+                <div className="mt-1 flex items-center gap-1.5">
+                  <span
+                    className={[
+                      'rounded px-1.5 py-0.5 text-[10px] font-semibold ring-1 ring-inset',
+                      meta.badgeClass,
+                    ].join(' ')}
+                  >
+                    {meta.label}
+                  </span>
+                  <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">
+                    {ch.topic}
+                  </span>
+                </div>
+              </div>
+              {isSolved && (
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              )}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+
   return (
     <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-hidden p-3 sm:p-4 lg:grid-cols-12">
-      {/* Left challenge list */}
-      <aside className="flex max-h-[220px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm lg:col-span-3 lg:max-h-none dark:border-slate-800 dark:bg-slate-900">
+      {/* Desktop left challenge list (hidden on mobile) */}
+      <aside className="hidden flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm lg:col-span-3 lg:flex dark:border-slate-800 dark:bg-slate-900">
         <div className="shrink-0 space-y-2 border-b border-slate-200 p-3 dark:border-slate-800">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
               Ejercicios
             </span>
             <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
-              {solvedIds.size}/{challenges.length}
+              {solvedInListCount}/{challenges.length}
             </span>
           </div>
 
-          <div className="flex flex-wrap gap-1">
-            {(['todos', 'facil', 'intermedio', 'reto'] as const).map((diff) => (
-              <button
-                key={diff}
-                type="button"
-                onClick={() => setDifficultyFilter(diff)}
-                className={[
-                  'cursor-pointer rounded-md px-2 py-0.5 text-[11px] font-medium transition-colors',
-                  difficultyFilter === diff
-                    ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700',
-                ].join(' ')}
-              >
-                {diff === 'todos' ? 'Todos' : DIFFICULTY_META[diff].label}
-              </button>
-            ))}
-          </div>
+          {challengeFilterBar}
         </div>
 
-        <ul className="thin-scrollbar min-h-0 flex-1 space-y-1 overflow-y-auto p-2">
-          {filtered.map((ch) => {
-            const isSelected = ch.id === active.id;
-            const isSolved = solvedIds.has(ch.id);
-            const meta = DIFFICULTY_META[ch.difficulty];
-            return (
-              <li key={ch.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedId(ch.id);
-                    setShowHint(false);
-                  }}
-                  className={[
-                    'flex w-full cursor-pointer items-start justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors',
-                    isSelected
-                      ? 'bg-teal-50 ring-1 ring-inset ring-teal-600/20 dark:bg-teal-950/60 dark:ring-teal-500/30'
-                      : 'hover:bg-slate-50 dark:hover:bg-slate-800',
-                  ].join(' ')}
-                >
-                  <div className="min-w-0">
-                    <p
-                      className={[
-                        'truncate text-xs font-semibold',
-                        isSelected
-                          ? 'text-teal-900 dark:text-teal-200'
-                          : 'text-slate-800 dark:text-slate-200',
-                      ].join(' ')}
-                    >
-                      {ch.title}
-                    </p>
-                    <div className="mt-1 flex items-center gap-1.5">
-                      <span
-                        className={[
-                          'rounded px-1.5 py-0.5 text-[10px] font-semibold ring-1 ring-inset',
-                          meta.badgeClass,
-                        ].join(' ')}
-                      >
-                        {meta.label}
-                      </span>
-                      <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">
-                        {ch.topic}
-                      </span>
-                    </div>
-                  </div>
-                  {isSolved && (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        {challengeListItems}
       </aside>
 
       {/* Right workspace: problem + editor + test results */}
       <div className="thin-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto lg:col-span-9">
+        {/* Mobile-only trigger button to open exercises popup */}
+        <button
+          type="button"
+          onClick={() => setMobileListOpen(true)}
+          aria-haspopup="dialog"
+          aria-expanded={mobileListOpen}
+          className="flex w-full shrink-0 cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-left shadow-sm transition-colors hover:border-teal-500/60 hover:bg-slate-50 lg:hidden dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-500/60 dark:hover:bg-slate-800"
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            <ListChecks className="h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+              Ejercicios
+            </span>
+            <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
+              {solvedInListCount}/{challenges.length}
+            </span>
+          </span>
+          <span className="shrink-0 text-xs font-semibold text-teal-700 dark:text-teal-400">
+            Ver lista
+          </span>
+        </button>
         {/* Problem description */}
         <section className="shrink-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -562,6 +608,49 @@ export function CodeChallengesView({
           )}
         </section>
       </div>
+
+      {/* Mobile-only Exercises Modal Popup */}
+      {mobileListOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Lista de ejercicios"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setMobileListOpen(false);
+            }
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 backdrop-blur-[2px] lg:hidden dark:bg-black/70"
+        >
+          <div className="flex max-h-[82dvh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+            <div className="shrink-0 space-y-2.5 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <ListChecks className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+                  <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    Ejercicios
+                  </h2>
+                  <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
+                    {solvedInListCount}/{challenges.length}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileListOpen(false)}
+                  aria-label="Cerrar lista de ejercicios"
+                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {challengeFilterBar}
+            </div>
+
+            {challengeListItems}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

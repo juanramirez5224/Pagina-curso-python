@@ -112,13 +112,13 @@ Archivo: `src/data/modules/module1.ts` (`Módulo 1 · Primeros pasos en Python`,
 - `1.10` Librerías e importaciones (`import`, `from`, `as`, `math`, `random`, `statistics`, `datetime` e importación de `.py` propios)
 
 Bancos de **Practicar** del Módulo 1:
-- `src/data/practice/module1Flashcards.ts` — **53 flashcards** (`topic` de `'1.1'` a `'1.10'`)
-- `src/data/practice/module1Quiz.ts` — **68 preguntas de opción múltiple** (teoría, salida de código, errores)
+- `src/data/practice/module1Flashcards.ts` — **56 flashcards** (`topic` de `'1.1'` a `'1.10'`, incluye reglas para nombrar variables en `1.2`)
+- `src/data/practice/module1Quiz.ts` — **72 preguntas de opción múltiple** (teoría, salida de código, errores)
 - `src/data/practice/module1Challenges.ts` — **24 retos de código** / **106 casos de prueba** (visibles y ocultos)
 
 ### Módulo 2
 
-Archivo: `src/data/modules/module2.ts` (`id: 'modulo-2-programacion-intermedia'`, `number: 2`, `Programación intermedia`, **8 lecciones**, sin `practice` aún):
+Archivo: `src/data/modules/module2.ts` (`id: 'modulo-2-programacion-intermedia'`, `number: 2`, `Programación intermedia`, **8 lecciones**):
 
 - `2.1` Manejo de texto (`str`)
 - `2.2` Tuplas, conjuntos y desempaquetado
@@ -129,9 +129,14 @@ Archivo: `src/data/modules/module2.ts` (`id: 'modulo-2-programacion-intermedia'`
 - `2.7` Lectura y escritura de archivos (`.txt`, `.csv`, `.json`)
 - `2.8` Funciones intermedias (alcance, `*args`, `**kwargs` y `lambda`)
 
+Bancos de **Practicar** del Módulo 2:
+- `src/data/practice/module2Flashcards.ts` — **32 flashcards** (`topic` de `'2.1'` a `'2.8'`)
+- `src/data/practice/module2Quiz.ts` — **40 preguntas de opción múltiple** (teoría, salida de código, errores)
+- `src/data/practice/module2Challenges.ts` — **16 retos de código** / **65 casos de prueba** (visibles y ocultos)
+
 ### Módulo 3
 
-Archivo: `src/data/modules/module3.ts` (`id: 'modulo-3-poo'`, `number: 3`, `Programación Orientada a Objetos`, **6 lecciones**, sin `practice` aún):
+Archivo: `src/data/modules/module3.ts` (`id: 'modulo-3-poo'`, `number: 3`, `Programación Orientada a Objetos`, **6 lecciones**):
 
 - `3.1` Clases, objetos, atributos y métodos
 - `3.2` Encapsulación y propiedades (`@property`)
@@ -139,6 +144,11 @@ Archivo: `src/data/modules/module3.ts` (`id: 'modulo-3-poo'`, `number: 3`, `Prog
 - `3.4` Métodos especiales (dunder) y operadores
 - `3.5` Composición, `@classmethod` y `@staticmethod`
 - `3.6` Dataclasses y clases abstractas
+
+Bancos de **Practicar** del Módulo 3:
+- `src/data/practice/module3Flashcards.ts` — **24 flashcards** (`topic` de `'3.1'` a `'3.6'`)
+- `src/data/practice/module3Quiz.ts` — **30 preguntas de opción múltiple** (teoría, salida de código, errores)
+- `src/data/practice/module3Challenges.ts` — **12 retos de código** / **48 casos de prueba** (con funciones `probar_*` que ejercitan las clases)
 
 ### Módulo Química
 
@@ -171,9 +181,15 @@ src/
       module3.ts                     # Módulo 3: Programación Orientada a Objetos (3.1–3.6)
       moduleChemistry.ts             # Módulo Química (number: 4, theme: 'chemistry', lección 1.1 vacía)
     practice/
-      module1Flashcards.ts           # 53 flashcards
-      module1Quiz.ts                 # 68 preguntas de examen
+      module1Flashcards.ts           # 56 flashcards
+      module1Quiz.ts                 # 72 preguntas de examen
       module1Challenges.ts           # 24 retos / 106 pruebas
+      module2Flashcards.ts           # 32 flashcards
+      module2Quiz.ts                 # 40 preguntas de examen
+      module2Challenges.ts           # 16 retos / 65 pruebas
+      module3Flashcards.ts           # 24 flashcards
+      module3Quiz.ts                 # 30 preguntas de examen
+      module3Challenges.ts           # 12 retos / 48 pruebas
   utils/
     workspaceFiles.ts                # Límites (100 MB / 50 MB), detección de tipos, descargas y JSZip
   workers/

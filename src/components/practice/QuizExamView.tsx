@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,6 +13,7 @@ import type { QuizQuestion } from '../../types/practice';
 
 interface QuizExamViewProps {
   bank: QuizQuestion[];
+  moduleLabel?: string;
 }
 
 interface PreparedQuestion {
@@ -23,6 +24,7 @@ interface PreparedQuestion {
 
 type QuizPhase = 'setup' | 'active' | 'results';
 type QuizMode = 'practica' | 'examen';
+type QuestionCountMode = '10' | '20' | 'all' | 'custom';
 
 function shuffle<T>(items: T[]): T[] {
   const copy = [...items];
@@ -52,10 +54,14 @@ function buildQuiz(
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 
-export function QuizExamView({ bank }: QuizExamViewProps) {
+export function QuizExamView({
+  bank,
+  moduleLabel = 'Módulo 1',
+}: QuizExamViewProps) {
   const [phase, setPhase] = useState<QuizPhase>('setup');
   const [topic, setTopic] = useState<string>('todos');
-  const [questionCount, setQuestionCount] = useState<number>(15);
+  const [countMode, setCountMode] = useState<QuestionCountMode>('10');
+  const [customCountInput, setCustomCountInput] = useState<string>('15');
   const [mode, setMode] = useState<QuizMode>('practica');
 
   const [prepared, setPrepared] = useState<PreparedQuestion[]>([]);
@@ -78,9 +84,35 @@ export function QuizExamView({ bank }: QuizExamViewProps) {
     [bank, topic]
   );
 
+  useEffect(() => {
+    if (
+      (countMode === '10' && availablePoolCount < 10) ||
+      (countMode === '20' && availablePoolCount < 20)
+    ) {
+      setCountMode('all');
+    }
+  }, [availablePoolCount, countMode]);
+
+  const parsedCustom = Number.parseInt(customCountInput, 10);
+  const isCustomValid =
+    Number.isInteger(parsedCustom) &&
+    parsedCustom >= 1 &&
+    parsedCustom <= availablePoolCount;
+
+  const effectiveCount =
+    countMode === '10'
+      ? Math.min(10, availablePoolCount)
+      : countMode === '20'
+        ? Math.min(20, availablePoolCount)
+        : countMode === 'all'
+          ? availablePoolCount
+          : isCustomValid
+            ? parsedCustom
+            : 0;
+
   const startQuiz = () => {
-    const targetCount = Math.min(questionCount, availablePoolCount);
-    const quiz = buildQuiz(bank, topic, targetCount);
+    if (effectiveCount < 1) return;
+    const quiz = buildQuiz(bank, topic, effectiveCount);
     setPrepared(quiz);
     setCurrentIndex(0);
     setAnswers({});
@@ -88,7 +120,17 @@ export function QuizExamView({ bank }: QuizExamViewProps) {
   };
 
   if (phase === 'setup') {
-    const countOptions = [10, 20, 35, bank.length];
+    const canStart = effectiveCount >= 1;
+    const handleSelectCustom = () => {
+      setCountMode('custom');
+      const parsed = Number.parseInt(customCountInput, 10);
+      if (!Number.isInteger(parsed) || parsed < 1) {
+        setCustomCountInput(String(Math.min(15, availablePoolCount)));
+      } else if (parsed > availablePoolCount) {
+        setCustomCountInput(String(availablePoolCount));
+      }
+    };
+
     return (
       <div className="thin-scrollbar flex h-full min-h-0 flex-1 flex-col overflow-y-auto p-4 sm:p-6">
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
@@ -99,7 +141,7 @@ export function QuizExamView({ bank }: QuizExamViewProps) {
               </div>
               <div>
                 <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-                  Examen del Módulo 1
+                  Examen del {moduleLabel}
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   Banco de {bank.length} preguntas de opción múltiple (teoría, salida de código y errores)
@@ -108,43 +150,32 @@ export function QuizExamView({ bank }: QuizExamViewProps) {
             </div>
 
             <div className="mt-6 space-y-5">
-              {/* Topic selector */}
+              {/* Topic selector dropdown */}
               <div>
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                <label
+                  htmlFor="quiz-topic-select"
+                  className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400"
+                >
                   Temas a incluir
                 </label>
-                <div className="flex flex-wrap gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setTopic('todos')}
-                    className={[
-                      'cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
-                      topic === 'todos'
-                        ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                        : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700',
-                    ].join(' ')}
-                  >
-                    Todo el Módulo 1 ({bank.length})
-                  </button>
+                <select
+                  id="quiz-topic-select"
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  className="w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-800 outline-none transition-colors focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                >
+                  <option value="todos">
+                    Todo el {moduleLabel} ({bank.length})
+                  </option>
                   {topics.map((t) => {
                     const count = bank.filter((q) => q.topic === t).length;
                     return (
-                      <button
-                        key={t}
-                        type="button"
-                        onClick={() => setTopic(t)}
-                        className={[
-                          'cursor-pointer rounded-lg px-3 py-1.5 font-mono text-xs font-medium transition-colors',
-                          topic === t
-                            ? 'bg-teal-600 text-white'
-                            : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700',
-                        ].join(' ')}
-                      >
-                        {t} ({count})
-                      </button>
+                      <option key={t} value={t}>
+                        Tema {t} ({count})
+                      </option>
                     );
                   })}
-                </div>
+                </select>
               </div>
 
               {/* Count selector */}
@@ -153,29 +184,87 @@ export function QuizExamView({ bank }: QuizExamViewProps) {
                   Número de preguntas
                 </label>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {countOptions.map((opt) => {
-                    const isAll = opt === bank.length;
-                    const label = isAll ? `Todas (${availablePoolCount})` : `${opt} preguntas`;
-                    const isSelected = questionCount === opt;
-                    const disabled = !isAll && opt > availablePoolCount;
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        disabled={disabled}
-                        onClick={() => setQuestionCount(opt)}
-                        className={[
-                          'cursor-pointer rounded-lg border px-3 py-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40',
-                          isSelected && !disabled
-                            ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-600/20 dark:border-teal-500 dark:bg-teal-950/60 dark:text-teal-200 dark:ring-teal-500/30'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700',
-                        ].join(' ')}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
+                  <button
+                    type="button"
+                    disabled={availablePoolCount < 10}
+                    onClick={() => setCountMode('10')}
+                    className={[
+                      'cursor-pointer rounded-lg border px-3 py-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40',
+                      countMode === '10' && availablePoolCount >= 10
+                        ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-600/20 dark:border-teal-500 dark:bg-teal-950/60 dark:text-teal-200 dark:ring-teal-500/30'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700',
+                    ].join(' ')}
+                  >
+                    10 preguntas
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={availablePoolCount < 20}
+                    onClick={() => setCountMode('20')}
+                    className={[
+                      'cursor-pointer rounded-lg border px-3 py-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40',
+                      countMode === '20' && availablePoolCount >= 20
+                        ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-600/20 dark:border-teal-500 dark:bg-teal-950/60 dark:text-teal-200 dark:ring-teal-500/30'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700',
+                    ].join(' ')}
+                  >
+                    20 preguntas
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setCountMode('all')}
+                    className={[
+                      'cursor-pointer rounded-lg border px-3 py-2 text-xs font-semibold transition-colors',
+                      countMode === 'all'
+                        ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-600/20 dark:border-teal-500 dark:bg-teal-950/60 dark:text-teal-200 dark:ring-teal-500/30'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700',
+                    ].join(' ')}
+                  >
+                    Todas ({availablePoolCount})
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleSelectCustom}
+                    className={[
+                      'cursor-pointer rounded-lg border px-3 py-2 text-xs font-semibold transition-colors',
+                      countMode === 'custom'
+                        ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-600/20 dark:border-teal-500 dark:bg-teal-950/60 dark:text-teal-200 dark:ring-teal-500/30'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700',
+                    ].join(' ')}
+                  >
+                    Manual
+                  </button>
                 </div>
+
+                {countMode === 'custom' && (
+                  <div className="mt-2.5 flex flex-col gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700 dark:bg-slate-800/60">
+                    <label
+                      htmlFor="quiz-custom-count"
+                      className="text-xs font-medium text-slate-700 dark:text-slate-300"
+                    >
+                      Cantidad personalizada (1–{availablePoolCount}):
+                    </label>
+                    <input
+                      id="quiz-custom-count"
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      max={availablePoolCount}
+                      value={customCountInput}
+                      onChange={(e) => setCustomCountInput(e.target.value)}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs font-semibold text-slate-900 outline-none transition-colors focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 sm:w-28 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+                    />
+                  </div>
+                )}
+
+                {countMode === 'custom' && !isCustomValid && (
+                  <p className="mt-1.5 text-[11px] font-medium text-red-600 dark:text-red-400">
+                    Ingresa un número entre 1 y {availablePoolCount}.
+                  </p>
+                )}
               </div>
 
               {/* Mode selector */}
@@ -224,9 +313,12 @@ export function QuizExamView({ bank }: QuizExamViewProps) {
               <button
                 type="button"
                 onClick={startQuiz}
-                className="w-full cursor-pointer rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-teal-600 dark:hover:bg-teal-500"
+                disabled={!canStart}
+                className="w-full cursor-pointer rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-teal-600 dark:hover:bg-teal-500"
               >
-                Comenzar ({Math.min(questionCount, availablePoolCount)} preguntas)
+                {canStart
+                  ? `Comenzar (${effectiveCount} ${effectiveCount === 1 ? 'pregunta' : 'preguntas'})`
+                  : 'Comenzar'}
               </button>
             </div>
           </div>

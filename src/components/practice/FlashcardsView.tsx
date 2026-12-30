@@ -94,6 +94,7 @@ export function FlashcardsView({
         target &&
         (target.tagName === 'INPUT' ||
           target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
           target.isContentEditable)
       ) {
         return;
@@ -153,35 +154,30 @@ export function FlashcardsView({
           </div>
         </div>
 
-        {/* Topic filter pills */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setTopicFilter('todos')}
-            className={[
-              'cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition-colors',
-              topicFilter === 'todos'
-                ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800',
-            ].join(' ')}
+        {/* Topic filter dropdown */}
+        <div className="flex items-center gap-2.5">
+          <label
+            htmlFor="flashcards-topic-select"
+            className="shrink-0 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400"
           >
-            Todos ({cards.length})
-          </button>
-          {topics.map((topic) => (
-            <button
-              key={topic}
-              type="button"
-              onClick={() => setTopicFilter(topic)}
-              className={[
-                'cursor-pointer rounded-full px-3 py-1 font-mono text-xs font-medium transition-colors',
-                topicFilter === topic
-                  ? 'bg-teal-600 text-white'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800',
-              ].join(' ')}
-            >
-              {topic}
-            </button>
-          ))}
+            Tema
+          </label>
+          <select
+            id="flashcards-topic-select"
+            value={topicFilter}
+            onChange={(e) => setTopicFilter(e.target.value)}
+            className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 shadow-sm outline-none transition-colors focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+          >
+            <option value="todos">Todos los temas ({cards.length})</option>
+            {topics.map((topic) => {
+              const count = cards.filter((c) => c.topic === topic).length;
+              return (
+                <option key={topic} value={topic}>
+                  Tema {topic} ({count})
+                </option>
+              );
+            })}
+          </select>
         </div>
 
         {/* Flashcard body */}
@@ -226,7 +222,7 @@ export function FlashcardsView({
                   : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700',
               ].join(' ')}
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex w-full items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span
                     className={[
@@ -251,7 +247,7 @@ export function FlashcardsView({
                 )}
               </div>
 
-              <div className="my-6 space-y-4">
+              <div className="my-6 flex w-full flex-1 flex-col items-center justify-center space-y-4 text-center">
                 <p
                   className={
                     flipped
@@ -265,69 +261,67 @@ export function FlashcardsView({
                 </p>
 
                 {flipped && activeCard.code && (
-                  <pre className="thin-scrollbar overflow-x-auto rounded-lg border border-slate-800 bg-slate-950 p-3.5 font-mono text-[12.5px] leading-relaxed text-slate-100">
+                  <pre className="thin-scrollbar w-full overflow-x-auto rounded-lg border border-slate-800 bg-slate-950 p-3.5 text-left font-mono text-[12.5px] leading-relaxed text-slate-100">
                     <code>{activeCard.code}</code>
                   </pre>
                 )}
               </div>
 
-              <p className="text-center text-xs font-medium text-slate-400 transition-colors group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300">
+              <p className="w-full text-center text-xs font-medium text-slate-400 transition-colors group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300">
                 Haz clic en la tarjeta o presiona Espacio para {flipped ? 'ver la pregunta' : 'ver la respuesta'}
               </p>
             </button>
 
             {/* Controls */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-col gap-2">
+              <div className="grid w-full grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={goPrev}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
-                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
                   <span>Anterior</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setFlipped((prev) => !prev)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
+                  <RotateCcw className="h-3.5 w-3.5 shrink-0" />
                   <span>Voltear</span>
                 </button>
                 <button
                   type="button"
                   onClick={goNext}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   <span>Siguiente</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0" />
                 </button>
               </div>
 
-              <div className="flex items-center gap-2">
-                {masteredIds.has(activeCard.id) ? (
-                  <button
-                    type="button"
-                    onClick={() => onToggleMastered(activeCard.id, false)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-100 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-300 dark:hover:bg-amber-950"
-                  >
-                    <span>Repasar después</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onToggleMastered(activeCard.id, true);
-                      if (!onlyPending) goNext();
-                    }}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-500"
-                  >
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    <span>Lo domino</span>
-                  </button>
-                )}
-              </div>
+              {masteredIds.has(activeCard.id) ? (
+                <button
+                  type="button"
+                  onClick={() => onToggleMastered(activeCard.id, false)}
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-100 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-300 dark:hover:bg-amber-950"
+                >
+                  <span>Repasar después</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onToggleMastered(activeCard.id, true);
+                    if (!onlyPending) goNext();
+                  }}
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-500"
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                  <span>Lo domino</span>
+                </button>
+              )}
             </div>
           </>
         )}

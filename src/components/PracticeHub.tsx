@@ -62,30 +62,51 @@ export function PracticeHub({
   const practice = module.practice;
   if (!practice) return null;
 
+  const moduleLabel = module.label ?? `Módulo ${module.number}`;
+  const solvedInModuleCount = practice.challenges.filter((c) =>
+    solvedChallengeIds.has(c.id)
+  ).length;
+
   return (
     <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
       {/* Header bar with 3 tabs */}
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2 sm:px-4 dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-600/20 dark:bg-teal-950/70 dark:text-teal-300 dark:ring-teal-500/30">
-            <GraduationCap className="h-4 w-4" />
+      <div className="flex shrink-0 flex-col gap-2 border-b border-slate-200 bg-white px-3 py-2 sm:px-4 lg:flex-row lg:items-center lg:justify-between dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-600/20 dark:bg-teal-950/70 dark:text-teal-300 dark:ring-teal-500/30">
+              <GraduationCap className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+                {moduleLabel}
+              </p>
+              <h2 className="text-sm font-bold leading-tight text-slate-900 dark:text-slate-100">
+                Practicar
+              </h2>
+            </div>
           </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400">
-              {module.label ?? `Módulo ${module.number}`}
-            </p>
-            <h2 className="text-sm font-bold leading-tight text-slate-900 dark:text-slate-100">
-              Practicar
-            </h2>
-          </div>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2">
           {tab === 'codigo' && (
             <button
               type="button"
               onClick={() => setShowGuide(true)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 transition-colors hover:bg-teal-100 dark:border-teal-800/70 dark:bg-teal-950/60 dark:text-teal-300 dark:hover:bg-teal-950"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-xs font-semibold text-teal-800 transition-colors hover:bg-teal-100 lg:hidden dark:border-teal-800/70 dark:bg-teal-950/60 dark:text-teal-300 dark:hover:bg-teal-950"
+            >
+              <HelpCircle className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400" />
+              <span>
+                Cómo resolver
+                <span className="hidden sm:inline"> (ejemplo)</span>
+              </span>
+            </button>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          {tab === 'codigo' && (
+            <button
+              type="button"
+              onClick={() => setShowGuide(true)}
+              className="hidden cursor-pointer items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 transition-colors hover:bg-teal-100 lg:inline-flex dark:border-teal-800/70 dark:bg-teal-950/60 dark:text-teal-300 dark:hover:bg-teal-950"
             >
               <HelpCircle className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
               <span>Cómo resolver (ejemplo)</span>
@@ -93,58 +114,64 @@ export function PracticeHub({
           )}
 
           <nav
-            className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-slate-950"
+            className="grid w-full grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 lg:flex lg:w-auto lg:items-center dark:border-slate-800 dark:bg-slate-950"
             aria-label="Modos de práctica"
           >
             <button
               type="button"
               onClick={() => onTabChange('flashcards')}
               className={[
-                'inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors',
+                'flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-center text-[11px] font-semibold leading-tight transition-colors lg:inline-flex lg:flex-row lg:gap-1.5 lg:px-3 lg:text-xs',
                 tab === 'flashcards'
                   ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100',
               ].join(' ')}
             >
-              <Layers className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
-              <span>Flashcards</span>
-              <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:bg-slate-900 dark:text-slate-300">
-                {practice.flashcards.length}
+              <span className="inline-flex items-center gap-1 lg:contents">
+                <Layers className="h-3.5 w-3.5 shrink-0 text-teal-600 lg:order-1 dark:text-teal-400" />
+                <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 lg:order-3 dark:bg-slate-900 dark:text-slate-300">
+                  {practice.flashcards.length}
+                </span>
               </span>
+              <span className="leading-tight lg:order-2">Flashcards</span>
             </button>
 
             <button
               type="button"
               onClick={() => onTabChange('examen')}
               className={[
-                'inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors',
+                'flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-center text-[11px] font-semibold leading-tight transition-colors lg:inline-flex lg:flex-row lg:gap-1.5 lg:px-3 lg:text-xs',
                 tab === 'examen'
                   ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100',
               ].join(' ')}
             >
-              <ClipboardCheck className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
-              <span>Examen</span>
-              <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:bg-slate-900 dark:text-slate-300">
-                {practice.quizBank.length}
+              <span className="inline-flex items-center gap-1 lg:contents">
+                <ClipboardCheck className="h-3.5 w-3.5 shrink-0 text-teal-600 lg:order-1 dark:text-teal-400" />
+                <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 lg:order-3 dark:bg-slate-900 dark:text-slate-300">
+                  {practice.quizBank.length}
+                </span>
               </span>
+              <span className="leading-tight lg:order-2">Examen</span>
             </button>
 
             <button
               type="button"
               onClick={() => onTabChange('codigo')}
               className={[
-                'inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors',
+                'flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-center text-[11px] font-semibold leading-tight transition-colors lg:inline-flex lg:flex-row lg:gap-1.5 lg:px-3 lg:text-xs',
                 tab === 'codigo'
                   ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100',
               ].join(' ')}
             >
-              <Code2 className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
-              <span>Pruebas de código</span>
-              <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
-                {solvedChallengeIds.size}/{practice.challenges.length}
+              <span className="inline-flex items-center gap-1 lg:contents">
+                <Code2 className="h-3.5 w-3.5 shrink-0 text-teal-600 lg:order-1 dark:text-teal-400" />
+                <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] text-emerald-700 lg:order-3 dark:bg-emerald-950/70 dark:text-emerald-300">
+                  {solvedInModuleCount}/{practice.challenges.length}
+                </span>
               </span>
+              <span className="leading-tight lg:order-2">Pruebas de código</span>
             </button>
           </nav>
         </div>
@@ -154,14 +181,22 @@ export function PracticeHub({
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         {tab === 'flashcards' && (
           <FlashcardsView
+            key={module.id}
             cards={practice.flashcards}
             masteredIds={masteredCardIds}
             onToggleMastered={onToggleMastered}
           />
         )}
-        {tab === 'examen' && <QuizExamView bank={practice.quizBank} />}
+        {tab === 'examen' && (
+          <QuizExamView
+            key={module.id}
+            bank={practice.quizBank}
+            moduleLabel={moduleLabel}
+          />
+        )}
         {tab === 'codigo' && (
           <CodeChallengesView
+            key={module.id}
             challenges={practice.challenges}
             solvedIds={solvedChallengeIds}
             onMarkSolved={onMarkSolved}
